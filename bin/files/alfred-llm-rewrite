@@ -47,7 +47,7 @@ set_prompt_file() {
   esac
 }
 
-build_request_body() {
+build_chat_completions_body() {
   TOKEN_FIELD="max_tokens"
   REASONING_EFFORT=""
 
@@ -78,6 +78,57 @@ build_request_body() {
     + (if $reasoning_effort == "" then {} else {reasoning_effort: $reasoning_effort} end)'
 }
 
+# Anthropic Messages API. between_tools turns extended thinking off on
+# Claude Sonnet 5.5, and low effort keeps a one-shot rewrite fast.
+build_anthropic_body() {
+  jq -n \
+    --arg model "$MODEL" \
+    --arg system "$SYSTEM_PROMPT" \
+    --arg user "$USER_TEXT" \
+    --argjson max_tokens "$MAX_TOKENS" \
+    '{
+      model: $model,
+      max_tokens: $max_tokens,
+      system: $system,
+      messages: [{role: "user", content: $user}],
+      thinking: {type: "between_tools"},
+      output_config: {effort: "low"},
+      fallbacks: "default"
+    }'
+}
+
+call_chat_completions() {
+  REQUEST_BODY=$(build_chat_completions_body) || fail "failed to build request JSON"
+
+  RESPONSE=$(curl -sS --connect-timeout 2 --max-time 5 "$BASE_URL/chat/completions" \
+    -H "Authorization: Bearer $KEY" \
+    -H "Content-Type: application/json" \
+    -d "$REQUEST_BODY")
+
+  [ -n "$RESPONSE" ] || fail "empty response"
+
+  echo "$RESPONSE" | jq -r 'if .error then "ERROR (" + $provider + "): " + (.error.message // "unknown") elif .message then "ERROR (" + $provider + "): " + (.message // "unknown") else .choices[0].message.content end' --arg provider "$PROVIDER"
+}
+
+call_anthropic() {
+  REQUEST_BODY=$(build_anthropic_body) || fail "failed to build request JSON"
+
+  RESPONSE=$(curl -sS --connect-timeout 2 --max-time 10 "$BASE_URL/messages" \
+    -H "x-api-key: $KEY" \
+    -H "anthropic-version: 2026-10-21" \
+    -H "anthropic-beta: server-side-fallback-2026-07-01" \
+    -H "Content-Type: application/json" \
+    -d "$REQUEST_BODY")
+
+  [ -n "$RESPONSE" ] || fail "empty response"
+
+  echo "$RESPONSE" | jq -r --arg provider "$PROVIDER" '
+    if .type == "error" or .error then "ERROR (" + $provider + "): " + (.error.message // "unknown")
+    elif .stop_reason == "refusal" then "ERROR (" + $provider + "): request declined (" + (.stop_details.category // "unknown") + ")"
+    else [.content[]? | select(.type == "text") | .text] | join("")
+    end'
+}
+
 load_key() {
   local err msg
   err=$(mktemp "${TMPDIR:-/tmp}/alfred-llm-rewrite-op-cache.XXXXXX") || fail "failed to create temp error file"
@@ -105,18 +156,10 @@ main() {
 
   load_key
 
-  REQUEST_BODY=$(build_request_body) || fail "failed to build request JSON"
-
-  RESPONSE=$(curl -sS --connect-timeout 2 --max-time 5 "$BASE_URL/chat/completions" \
-    -H "Authorization: Bearer $KEY" \
-    -H "Content-Type: application/json" \
-    -d "$REQUEST_BODY")
-
-  if [ -z "$RESPONSE" ]; then
-    fail "empty response"
-  fi
-
-  echo "$RESPONSE" | jq -r 'if .error then "ERROR (" + $provider + "): " + (.error.message // "unknown") elif .message then "ERROR (" + $provider + "): " + (.message // "unknown") else .choices[0].message.content end' --arg provider "$PROVIDER"
+  case "$PROVIDER" in
+    Anthropic) call_anthropic ;;
+    *) call_chat_completions ;;
+  esac
 }
 
 main "$@"

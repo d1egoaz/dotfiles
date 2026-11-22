@@ -142,9 +142,9 @@ in
     # LLM configuration (for Alfred workflows)
     # API key refs live in secrets/op-env-cache.yaml under op_env_cache_specs.
     llm = {
-      provider = "Cerebras";
-      model = "zai-glm-4.7";
-      base_url = "https://api.cerebras.ai/v1";
+      provider = "Anthropic";
+      model = "claude-sonnet-5-5";
+      base_url = "https://api.anthropic.com/v1";
     };
   };
 
