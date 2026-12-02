@@ -36,6 +36,9 @@
     # Kubernetes
     KUBECONFIG = "$HOME/.kube/config";
 
+    # Silence zoxide's init-order doctor in every shell, including agent snapshots
+    _ZO_DOCTOR = "0";
+
     # Spell checker for emacs
     ASPELL_CONF = "dict-dir ${pkgs.aspellDicts.en}/lib/aspell";
 

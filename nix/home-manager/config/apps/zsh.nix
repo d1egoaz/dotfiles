@@ -121,11 +121,7 @@
         ''
       else
         ""
-    )
-    + ''
-      # Disable zoxide doctor warnings
-      export _ZO_DOCTOR=0
-    '';
+    );
 
     # Zsh plugins
     plugins = [

@@ -99,7 +99,6 @@
 
       set -gx BAT_THEME "tokyonight_night"
       set -gx MANPAGER "sh -c 'col -bx | bat -l man -p'"
-      set -gx _ZO_DOCTOR 0
     ''
     + (
       if machineConfig.work_dir != "" then
