@@ -86,6 +86,7 @@ let
     ripgrep # Fast text search
     socat # Socket CAT
     starship # Prompt
+    tmux # Terminal multiplexer
     tree # Directory listing
     wget # File downloader
     xh # Friendly HTTP client
