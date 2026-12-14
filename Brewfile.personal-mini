@@ -15,6 +15,5 @@ cask "codex-app"
 cask "gcloud-cli" # Vertex AI auth for vertex-live-bridge (/opt/homebrew/bin/gcloud)
 cask "google-chrome" # Web browser, Chrome profiles, Claude in Chrome, and relay browser schedules
 cask "grandperspective" # Graphically shows disk usage within a file system
-cask "little-snitch" # Network firewall/monitor
 cask "1password" # Password manager
 
