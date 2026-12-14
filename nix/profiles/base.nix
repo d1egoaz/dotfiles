@@ -88,7 +88,6 @@ let
     socat # Socket CAT
     sops # Encrypted secrets editor for dotfiles
     starship # Prompt
-    tmux # Terminal multiplexer
     tree # Directory listing
     wget # File downloader
     xh # Friendly HTTP client
