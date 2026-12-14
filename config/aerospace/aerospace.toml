@@ -156,10 +156,6 @@ run = "move-node-to-workspace Emacs"
 
 # Terminal apps
 [[on-window-detected]]
-if.app-id = "com.googlecode.iterm2"
-run = "move-node-to-workspace Terminal"
-
-[[on-window-detected]]
 if.app-id = "com.mitchellh.ghostty"
 run = ["layout tiling", "move-node-to-workspace Terminal"]
 
@@ -300,10 +296,6 @@ run = "layout floating"
 
 [[on-window-detected]]
 if.app-id = "com.okta.mobile"
-run = "layout floating"
-
-[[on-window-detected]]
-if.app-id = "tv.plex.plexamp"
 run = "layout floating"
 
 [[on-window-detected]]

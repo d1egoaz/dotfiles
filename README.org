@@ -112,7 +112,7 @@ macOS-specific settings live in =systems/darwin/=
 Custom utility scripts in =bin/files/= are automatically symlinked to =~/.local/bin/= via Nix:
 
 - *Emacs diff tools:* =ediff=, =ediff3= — Git merge/diff wrappers
-- *Kubernetes shortcuts:* =k=, =kc=, =kn=, =kk=, =kstern= — kubectl helpers
+- *Kubernetes shortcuts:* =k=, =kc=, =kn=, =kk= — kubectl helpers
 - *GitHub:* =pr-approve= — PR approval helper
 
 AWS helpers (=awsprofile=) are sourced directly by Fish config as shell functions.

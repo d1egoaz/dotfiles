@@ -61,12 +61,6 @@ in
       extraPackages = with pkgs.bat-extras; [ batman ];
     };
 
-    lsd = {
-      enable = false;
-      enableZshIntegration = true;
-      enableFishIntegration = true;
-    };
-
     eza = {
       enable = true;
       enableZshIntegration = true;

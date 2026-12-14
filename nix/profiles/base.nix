@@ -25,7 +25,6 @@ let
     # =====================================================================
     # Programming Languages and Core Dev Tools
     # =====================================================================
-    black # Python code formatter
     cargo # Rust package manager
     clippy
     rustfmt
@@ -43,7 +42,6 @@ let
     # Build and System Tools
     # =====================================================================
     cmake # Cross-platform build system
-    comma # Run programs without installing them
     devbox # Portable, isolated dev environments
     just # Command runner (make alternative)
     nh # Nix helper
@@ -74,23 +72,18 @@ let
     coreutils # GNU core utilities
     curl # Command-line file transfers
     direnv # Directory-local env vars
-    dust # Disk usage analyzer
     eza # ls alternative
     fd # Find alternative
     fzf # Fuzzy finder
     gnupg # GNU Privacy Guard
-    gum # Glamorous shell scripts
-    hyperfine # CLI benchmarking tool
     jq # JSON processor
     less # Pager
-    # lsd # ls deluxe with icons
     ripgrep # Fast text search
     socat # Socket CAT
     sops # Encrypted secrets editor for dotfiles
     starship # Prompt
     tree # Directory listing
     wget # File downloader
-    xh # Friendly HTTP client
     yq # YAML processor
     zoxide # Smart cd
     zsh # Advanced shell
@@ -107,7 +100,6 @@ let
     # =====================================================================
     # Database Tools
     # =====================================================================
-    mariadb # MariaDB/MySQL client (mysql-client renamed)
     postgresql # PostgreSQL client tools
 
     # =====================================================================
@@ -116,11 +108,6 @@ let
     ffmpeg # Audio/video converter
     imagemagick # Image manipulation suite
     ghostscript # PostScript & PDF interpreter
-
-    # =====================================================================
-    # AI and Machine Learning
-    # =====================================================================
-    github-mcp-server # GitHub MCP server
 
     # =====================================================================
     # Emacs Editor Support

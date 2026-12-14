@@ -133,7 +133,6 @@ in
         "kc"
         "kk"
         "kn"
-        "kstern"
         "op-env-cache"
         "pr-approve.sh"
       ];
