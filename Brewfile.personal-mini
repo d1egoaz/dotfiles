@@ -4,6 +4,7 @@
 # launchd jobs, and local venvs.
 brew "ffmpeg" # Phone-service pronunciation audio and Home Assistant camera frames
 brew "node" # Relay chrome-devtools-mcp browser schedules (/opt/homebrew/bin/node)
+brew "openssl@3" # Shared library for hindsight-relay embedded PostgreSQL (~/.pg0/installation/18.1.0)
 brew "poppler" # Relay mail and WhatsApp PDF extraction (pdftotext/pdftoppm)
 brew "python@3.14" # phone-bridge and local venvs (/opt/homebrew/bin/python3.14)
 brew "python@3.15" # Homebrew default python3 for hindsight-indexer, relay-dashboard, and HA scripts (/opt/homebrew/bin/python3)
