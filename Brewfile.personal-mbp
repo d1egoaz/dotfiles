@@ -8,13 +8,15 @@ cask "aerospace" # Window manager
 cask "chatgpt" # ChatGPT desktop client
 cask "cloudflare-warp"
 cask "codex-app"
-cask "discord" # Community chat/voice
-cask "excalidrawz" # Excalidraw whiteboard
+#cask "discord" # Community chat/voice
+#cask "excalidrawz" # Excalidraw whiteboard
+cask "google-chrome" # Web browser
 cask "grandperspective" # Graphically shows disk usage within a file system
 cask "little-snitch" # Network firewall/monitor
 cask "mouseless@preview"
 cask "protonvpn" # VPN client
-cask "plex" # Media server app
-cask "plexamp" # Music player focusing on visuals
-cask "zoom" # Video conferencing
+#cask "plex" # Media server app
+#cask "plexamp" # Music player focusing on visuals
+cask "spotify" # Music streaming
+#cask "zoom" # Video conferencing
 cask "1password" # Password manager
