@@ -38,11 +38,14 @@ install-nix:
     @echo "🚀 Installing Nix package manager..."
     curl --proto '=https' --tlsv1.2 -sSf -L https://install.determinate.systems/nix | sh -s -- install
 
-# Garbage collect nix store
+# Old generations are GC roots; without pruning them the store only grows.
+# sudo prunes the system profile, the second run prunes the user profiles.
+
+# Delete generations older than 14 days, then garbage collect the nix store
 gc:
-    nix-collect-garbage
-    nix-store --gc
-    echo "✅ Garbage collection completed successfully!"
+    sudo nix-collect-garbage --delete-older-than 14d
+    nix-collect-garbage --delete-older-than 14d
+    @echo "✅ Garbage collection completed successfully!"
 
 _routine_flake_inputs := "darwin flake-parts home-manager nixpkgs treefmt-nix"
 
