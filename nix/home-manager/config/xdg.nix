@@ -149,8 +149,6 @@ in
     enable = true;
     # Configuration files - direct symlinks to dotfiles (editable)
     configFile = {
-      "borders/bordersrc".source =
-        config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/dotfiles/config/borders/bordersrc";
       "ghostty/config".source =
         config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/dotfiles/config/ghostty/config";
       "emacs-plus/build.yml".source =
@@ -161,9 +159,11 @@ in
         config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/dotfiles/config/ai/AGENTS.md";
     }
     // lib.optionalAttrs (host != "personal-mini") {
-      # AeroSpace is not installed or managed on personal-mini.
+      # AeroSpace and its jankyborders companion are not installed on personal-mini.
       "aerospace/aerospace.toml".source =
         config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/dotfiles/config/aerospace/aerospace.toml";
+      "borders/bordersrc".source =
+        config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/dotfiles/config/borders/bordersrc";
     };
 
     # Data files
@@ -365,23 +365,25 @@ in
     ''
   );
 
-  # Hard link mouseless config into its macOS sandbox container.
+  # Hard link mouseless config into its macOS sandbox container (personal-mbp only).
   # Hard links work across sandbox boundaries (same filesystem/inode).
   # Re-runs on every `just switch` to repair if the app recreated the file.
-  home.activation.mouselessConfig = config.lib.dag.entryAfter [ "writeBoundary" ] ''
-    MOUSELESS_DIR="$HOME/Library/Containers/net.sonuscape.mouseless/Data/.mouseless/configs"
-    SOURCE="${config.home.homeDirectory}/dotfiles/config/mouseless/config.yaml"
-    TARGET="$MOUSELESS_DIR/config.yaml"
+  home.activation.mouselessConfig = lib.mkIf (host == "personal-mbp") (
+    config.lib.dag.entryAfter [ "writeBoundary" ] ''
+      MOUSELESS_DIR="$HOME/Library/Containers/net.sonuscape.mouseless/Data/.mouseless/configs"
+      SOURCE="${config.home.homeDirectory}/dotfiles/config/mouseless/config.yaml"
+      TARGET="$MOUSELESS_DIR/config.yaml"
 
-    if [ -f "$SOURCE" ]; then
-      mkdir -p "$MOUSELESS_DIR"
-      if ! test "$SOURCE" -ef "$TARGET"; then
-        # Remove an existing file or broken link before recreating the hard link.
-        rm -f "$TARGET"
-        ln "$SOURCE" "$TARGET"
+      if [ -f "$SOURCE" ]; then
+        mkdir -p "$MOUSELESS_DIR"
+        if ! test "$SOURCE" -ef "$TARGET"; then
+          # Remove an existing file or broken link before recreating the hard link.
+          rm -f "$TARGET"
+          ln "$SOURCE" "$TARGET"
+        fi
       fi
-    fi
-  '';
+    ''
+  );
 
   # Manual launchd service for AeroSpace using external config (disabled on
   # office and on personal-mini, where the app is intentionally not installed).

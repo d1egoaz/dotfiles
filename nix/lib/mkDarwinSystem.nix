@@ -22,7 +22,7 @@ let
   # Load base & profile configurations. profileCfg is the single source for
   # both system packages (consumed here) and Home Manager packages (consumed
   # by home-manager/packages.nix via extraSpecialArgs).
-  base = import ../profiles/base.nix { inherit pkgs; };
+  base = import ../profiles/base.nix { inherit pkgs host; };
   profileCfg = import ../profiles/${profile}.nix { inherit pkgs base; };
 
   # Machine-specific configuration (1Password, git identity, work paths, LLM)

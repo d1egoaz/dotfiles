@@ -1,4 +1,4 @@
-{ pkgs }:
+{ pkgs, host }:
 
 # Base profile: packages and Homebrew selections common to ALL machines.
 
@@ -21,132 +21,136 @@ let
   systemPackages = [ ];
 
   # ---------------- Home-Manager packages ----------------
-  hmPackages = with pkgs; [
-    # =====================================================================
-    # Programming Languages and Core Dev Tools
-    # =====================================================================
-    cargo # Rust package manager
-    clippy
-    rustfmt
-    git # Version control system
-    git-crypt # Git encryption tool
-    go # Go programming language
-    golangci-lint # Go linter
-    gopls # Go language server
-    nixd # Nix language server
-    nodejs # Node.js
-    python3 # Python 3
-    uv # Python package manager
+  hmPackages =
+    with pkgs;
+    [
+      # =====================================================================
+      # Programming Languages and Core Dev Tools
+      # =====================================================================
+      cargo # Rust package manager
+      clippy
+      rustfmt
+      git # Version control system
+      git-crypt # Git encryption tool
+      go # Go programming language
+      golangci-lint # Go linter
+      gopls # Go language server
+      nixd # Nix language server
+      nodejs # Node.js
+      python3 # Python 3
+      uv # Python package manager
 
-    # =====================================================================
-    # Build and System Tools
-    # =====================================================================
-    cmake # Cross-platform build system
-    devbox # Portable, isolated dev environments
-    just # Command runner (make alternative)
-    nh # Nix helper
-    nix-tree # Visualise Nix package dependencies
-    watch # Execute a program periodically
-    # =====================================================================
-    # Text Processing and Formatting
-    # =====================================================================
-    delta # Git diff viewer
-    graphviz # Graph visualization software
-    nixfmt-rfc-style # Nix code formatter
-    pandoc # Universal document converter
-    prettierd # Prettier daemon
-    shellcheck # Shell script analyzer
-    shfmt # Shell script formatter
-    stylua # Lua code formatter
-    taplo # TOML toolkit
-    yamllint # YAML linter
-    yaml-language-server # YAML language server
+      # =====================================================================
+      # Build and System Tools
+      # =====================================================================
+      cmake # Cross-platform build system
+      devbox # Portable, isolated dev environments
+      just # Command runner (make alternative)
+      nh # Nix helper
+      nix-tree # Visualise Nix package dependencies
+      watch # Execute a program periodically
+      # =====================================================================
+      # Text Processing and Formatting
+      # =====================================================================
+      delta # Git diff viewer
+      graphviz # Graph visualization software
+      nixfmt-rfc-style # Nix code formatter
+      pandoc # Universal document converter
+      prettierd # Prettier daemon
+      shellcheck # Shell script analyzer
+      shfmt # Shell script formatter
+      stylua # Lua code formatter
+      taplo # TOML toolkit
+      yamllint # YAML linter
+      yaml-language-server # YAML language server
 
-    # =====================================================================
-    # Terminal and CLI Tools
-    # =====================================================================
-    age # File encryption tool used by SOPS
-    bash # Bourne Again Shell
-    bat # Better cat with syntax highlighting
-    btop # Resource monitor
-    coreutils # GNU core utilities
-    curl # Command-line file transfers
-    direnv # Directory-local env vars
-    eza # ls alternative
-    fd # Find alternative
-    fzf # Fuzzy finder
-    gnupg # GNU Privacy Guard
-    jq # JSON processor
-    less # Pager
-    ripgrep # Fast text search
-    socat # Socket CAT
-    sops # Encrypted secrets editor for dotfiles
-    starship # Prompt
-    tree # Directory listing
-    wget # File downloader
-    yq # YAML processor
-    zoxide # Smart cd
-    zsh # Advanced shell
-    fish # Friendly interactive shell
+      # =====================================================================
+      # Terminal and CLI Tools
+      # =====================================================================
+      age # File encryption tool used by SOPS
+      bash # Bourne Again Shell
+      bat # Better cat with syntax highlighting
+      btop # Resource monitor
+      coreutils # GNU core utilities
+      curl # Command-line file transfers
+      direnv # Directory-local env vars
+      eza # ls alternative
+      fd # Find alternative
+      fzf # Fuzzy finder
+      gnupg # GNU Privacy Guard
+      jq # JSON processor
+      less # Pager
+      ripgrep # Fast text search
+      socat # Socket CAT
+      sops # Encrypted secrets editor for dotfiles
+      starship # Prompt
+      tree # Directory listing
+      wget # File downloader
+      yq # YAML processor
+      zoxide # Smart cd
+      zsh # Advanced shell
+      fish # Friendly interactive shell
 
-    # =====================================================================
-    # Cloud and Infrastructure
-    # =====================================================================
-    argocd # GitOps CD tool
-    cloudflared # Cloudflare Tunnel client
-    kubecolor # Colorized kubectl
-    kubectl # Kubernetes CLI
+      # =====================================================================
+      # Cloud and Infrastructure
+      # =====================================================================
+      argocd # GitOps CD tool
+      cloudflared # Cloudflare Tunnel client
+      kubecolor # Colorized kubectl
+      kubectl # Kubernetes CLI
 
-    # =====================================================================
-    # Database Tools
-    # =====================================================================
-    postgresql # PostgreSQL client tools
+      # =====================================================================
+      # Database Tools
+      # =====================================================================
+      postgresql # PostgreSQL client tools
 
-    # =====================================================================
-    # Media Tools
-    # =====================================================================
-    ffmpeg # Audio/video converter
-    imagemagick # Image manipulation suite
-    ghostscript # PostScript & PDF interpreter
+      # =====================================================================
+      # Media Tools
+      # =====================================================================
+      ffmpeg # Audio/video converter
+      imagemagick # Image manipulation suite
+      ghostscript # PostScript & PDF interpreter
 
-    # =====================================================================
-    # Emacs Editor Support
-    # =====================================================================
-    glibtool # GNU libtool
-    aspell # Spell checker
-    aspellDicts.en # English dictionary
+      # =====================================================================
+      # Emacs Editor Support
+      # =====================================================================
+      glibtool # GNU libtool
+      aspell # Spell checker
+      aspellDicts.en # English dictionary
 
-    # =====================================================================
-    # Fonts
-    # =====================================================================
-    atkinson-hyperlegible-next # Hyperlegible font
-    # Fonts managed via Nix (including local/proprietary fonts)
-    (pkgs.runCommand "custom-fonts" { } ''
-      mkdir -p $out/share/fonts/opentype
-      mkdir -p $out/share/fonts/truetype
+      # =====================================================================
+      # Fonts
+      # =====================================================================
+      atkinson-hyperlegible-next # Hyperlegible font
+      # Fonts managed via Nix (including local/proprietary fonts)
+      (pkgs.runCommand "custom-fonts" { } ''
+        mkdir -p $out/share/fonts/opentype
+        mkdir -p $out/share/fonts/truetype
 
-      # NOTE: Don't forget to update `rev/sha` in fontsRepo definition
+        # NOTE: Don't forget to update `rev/sha` in fontsRepo definition
 
-      # PragmataPro OTF fonts (from private repo)
-      cp ${fontsRepo}/PragmataPro-Regular0.903/"OTF-CFF fonts (optional)"/*.otf $out/share/fonts/opentype/
+        # PragmataPro OTF fonts (from private repo)
+        cp ${fontsRepo}/PragmataPro-Regular0.903/"OTF-CFF fonts (optional)"/*.otf $out/share/fonts/opentype/
 
-      # PragmataPro TTF fonts (from private repo)
-      cp ${fontsRepo}/PragmataPro-Regular0.903/*.ttf $out/share/fonts/truetype/
+        # PragmataPro TTF fonts (from private repo)
+        cp ${fontsRepo}/PragmataPro-Regular0.903/*.ttf $out/share/fonts/truetype/
 
-      # Essential PragmataPro fonts (from private repo)
-      cp ${fontsRepo}/EssentialPragmataPro/*.ttf $out/share/fonts/truetype/
+        # Essential PragmataPro fonts (from private repo)
+        cp ${fontsRepo}/EssentialPragmataPro/*.ttf $out/share/fonts/truetype/
 
-      # DengXian font (kept locally for now)
-      cp ${../fonts/DengXian}/*.otf $out/share/fonts/opentype/
-    '')
+        # DengXian font (kept locally for now)
+        cp ${../fonts/DengXian}/*.otf $out/share/fonts/opentype/
+      '')
 
-    # =====================================================================
-    # macOS-Specific Tools & Window Management
-    # =====================================================================
-    # aerospace # Window manager (installed via Homebrew cask)
-    jankyborders # Window borders
-    mas # Mac App Store
-  ];
+      # =====================================================================
+      # macOS-Specific Tools & Window Management
+      # =====================================================================
+      # aerospace # Window manager (installed via Homebrew cask)
+      mas # Mac App Store
+    ]
+    ++ pkgs.lib.optionals (host != "personal-mini") [
+      pkgs.jankyborders # Window borders (AeroSpace companion)
+    ];
 in
 {
   # Export base configuration sets for use by system profiles
