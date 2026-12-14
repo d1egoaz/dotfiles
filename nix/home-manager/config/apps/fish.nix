@@ -141,13 +141,6 @@
       # Configure fzf keybindings: Ctrl-T (directory), Ctrl-R (history), Ctrl-G (git log), Ctrl-S (git status), Ctrl-V (variables)
       fzf_configure_bindings --directory=\ct --history=\cr --git_log=\cg --git_status=\cs --variables=\cv
 
-      # Remove wezterm functions if not in wezterm
-      if not set -q WEZTERM_EXECUTABLE
-        functions -e __wezterm_set_user_var 2>/dev/null
-        functions -e __wezterm_user_vars_precmd 2>/dev/null
-        functions -e __wezterm_osc7 2>/dev/null
-      end
-
       # Custom functions
       function pwd_tilde
         string replace --regex "^$HOME" "~" "$PWD"

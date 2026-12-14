@@ -53,7 +53,6 @@ top = [{ monitor."LG" = 0 }, { monitor."^built-in retina display$" = 0 }, 30]
 # Main mode bindings
 [mode.main.binding]
 # Terminal and config
-# alt-enter = "exec-and-forget open -n -a Wezterm"
 alt-enter = "exec-and-forget open -n -a /Applications/Ghostty.app/Contents/MacOS/ghostty"
 alt-shift-r = "reload-config"
 alt-r = "mode resize"
@@ -158,10 +157,6 @@ run = "move-node-to-workspace Emacs"
 # Terminal apps
 [[on-window-detected]]
 if.app-id = "com.googlecode.iterm2"
-run = "move-node-to-workspace Terminal"
-
-[[on-window-detected]]
-if.app-id = "com.github.wez.wezterm"
 run = "move-node-to-workspace Terminal"
 
 [[on-window-detected]]

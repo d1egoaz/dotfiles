@@ -94,7 +94,6 @@ let
     zoxide # Smart cd
     zsh # Advanced shell
     fish # Friendly interactive shell
-    wezterm # Terminal emulator (config via XDG symlink)
 
     # =====================================================================
     # Cloud and Infrastructure

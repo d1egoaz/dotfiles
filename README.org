@@ -44,7 +44,7 @@ All machines use Apple Silicon (aarch64-darwin) and auto-detect based on usernam
 * Key Features
 
 - *Shell:* Fish & Zsh with Starship prompt
-- *Terminal:* Ghostty, WezTerm
+- *Terminal:* Ghostty
 - *Editor:* Emacs (built from Nix), with custom wrapper
 - *Window Management:* AeroSpace tiling window manager
 - *CLI Tools:* ripgrep, fd, bat, jq, yq, eza, and many more
@@ -98,7 +98,6 @@ Manages user environment:
 *Direct config editing (hybrid approach):*
 
 Some configs are symlinked directly from the repo for live editing without rebuilds:
-- =config/wezterm/= → =~/.config/wezterm=
 - =config/ghostty/= → =~/.config/ghostty=
 - =config/aerospace/= → =~/.config/aerospace=
 
@@ -156,7 +155,7 @@ Two approaches:
    - Managed by Home Manager, changes require =just switch=
 
 2. *Direct files* — Drop configs in =config/<app>/= and link in =home-manager/config/xdg.nix=
-   - Example: =config/wezterm/=, =config/ghostty/=, =config/aerospace/=
+   - Example: =config/ghostty/=, =config/aerospace/=
    - Symlinked directly, changes take effect immediately
    - Use =config.lib.file.mkOutOfStoreSymlink= for live editing
 
