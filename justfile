@@ -189,6 +189,23 @@ brew:
     fi
     brew cleanup --prune=all
 
+# List Homebrew packages missing from the Brewfiles; `just brew-prune apply` removes them, zaps cask data, and clears caches
+brew-prune mode="preview":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    combined=$(mktemp)
+    trap 'rm -f "$combined"' EXIT
+    cat ./Brewfile ./Brewfile.{{ _host }} > "$combined"
+    if [[ "{{ mode }}" != "apply" ]]; then
+      brew bundle cleanup --zap --file "$combined" || true
+      echo "Nothing removed. Declare what you want to keep in a Brewfile, then run: just brew-prune apply"
+      exit 0
+    fi
+    brew bundle cleanup --zap --force --file "$combined"
+    brew autoremove
+    brew cleanup -s --prune=all
+    rm -rf "$(brew --cache)/downloads"
+
 # Update, activate, and clean up.
 sync:
 	HOMEBREW_BUNDLE_CASK_SKIP=1password just update && just switch && just local-state-sync && just gc && just brew
