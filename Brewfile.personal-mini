@@ -5,7 +5,8 @@
 brew "ffmpeg" # Phone-service pronunciation audio and Home Assistant camera frames
 brew "node" # Relay chrome-devtools-mcp browser schedules (/opt/homebrew/bin/node)
 brew "poppler" # Relay mail and WhatsApp PDF extraction (pdftotext/pdftoppm)
-brew "python@3.14" # phone-bridge, hindsight-indexer, relay-dashboard, HA scripts, and venvs
+brew "python@3.14" # phone-bridge and local venvs (/opt/homebrew/bin/python3.14)
+brew "python@3.15" # Homebrew default python3 for hindsight-indexer, relay-dashboard, and HA scripts (/opt/homebrew/bin/python3)
 brew "restic" # wildrobot-backup and phone-r2-backup launchd jobs
 brew "tailscale" # WireGuard-based mesh VPN (sh.brew.tailscale LaunchDaemon)
 
