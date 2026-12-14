@@ -67,6 +67,7 @@ let
     # =====================================================================
     # Terminal and CLI Tools
     # =====================================================================
+    age # File encryption tool used by SOPS
     bash # Bourne Again Shell
     bat # Better cat with syntax highlighting
     btop # Resource monitor
@@ -85,6 +86,7 @@ let
     # lsd # ls deluxe with icons
     ripgrep # Fast text search
     socat # Socket CAT
+    sops # Encrypted secrets editor for dotfiles
     starship # Prompt
     tmux # Terminal multiplexer
     tree # Directory listing
@@ -112,6 +114,7 @@ let
     # =====================================================================
     # Media Tools
     # =====================================================================
+    ffmpeg # Audio/video converter
     imagemagick # Image manipulation suite
     ghostscript # PostScript & PDF interpreter
 
