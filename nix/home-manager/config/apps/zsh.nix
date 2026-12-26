@@ -70,6 +70,14 @@
       };
     };
 
+    # Pass an unmatched pattern on unchanged, as bash does. Coding agents run
+    # their commands in zsh and write `grep --include=*.rs`, which zsh refused
+    # about 2,500 times in a month (2026-12), and the rest of the command ran
+    # on, so a search that never ran was easy to read as "nothing found". As in
+    # bash, Git then reads an unmatched `*.rs` as its own pattern, which covers
+    # every folder. In .zshenv, because those shells are not interactive.
+    envExtra = "setopt no_nomatch";
+
     # Startup initialization
     initContent = ''
       # Fast completion initialization (skip security checks)
