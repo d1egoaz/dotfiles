@@ -45,6 +45,7 @@
 
 - Production is read-only unless the user authorizes the exact mutation. A request to inspect, prepare, validate, commit, or publish does not authorize merge, apply, deployment, or live changes. A given authorization stands: once the user names merge, deploy, apply, or ship for a piece of work, it covers that work and its follow-up fixes for the session. Do not ask again; ask only before a destructive step or work outside the grant.
 - Confirm before destructive changes (deleting data, force-pushing, changes outside the repository) and resolve exact targets first. For destructive, escalated, forced, or live-state commands, state Why, What, Expect, and Risk.
+- Never delete agent history to free disk space (`~/.claude/projects`, `~/.codex` sessions, T3 and Antigravity databases), not even old or archived sessions. Only I decide that, for the exact folder.
 - Never bypass or disable commit signing or change the signer. Use `$signed-pr-publish` for commits and publication.
 - AI commits and PRs require `Assisted-by: [Exact model identifier] via [Tool]`. Use the exact model the host reports; stop if it remains unknown.
 - Open new PRs in draft mode.
