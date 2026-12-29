@@ -1,25 +1,24 @@
 ---
 name: codex-config-maintenance
-description: Maintain Codex config, hooks, approvals, skills, and AI instruction files. Use for config.toml, AGENTS.md, rules, hooks, profiles, skill wiring, or trigger behavior.
+description: Maintain Diego's dotfiles-managed Codex and Claude settings, agent instructions, skills, hooks, and approval rules.
 ---
 
-# Codex Config Maintenance
+# Agent configuration
 
-Edit dotfiles sources, never generated targets or installed copies.
+Work in the dotfiles checkout (normally `~/dotfiles`). Use the source map
+under "Agent configuration" in `docs/dotfiles-reference.md`. Edit sources
+only. Keep office endpoints, trust entries, rules, hooks, and skills
+private. Never print decrypted state.
 
-- Shared instructions/config: `config/ai/AGENTS.md`, `config/codex/config.toml`
-- Codex lead and default subagent per profile: `nix/home-manager/config/xdg.nix`
-- Claude models: `config/claude/settings.json`
-- Office T3 seats: `~/work/agent-skills/chief-of-staff/SKILL.md` (office-only)
-- Hooks/rules: `config/codex/hooks.json`, `config/codex/rules/10-shared.rules`
-- Skills: `config/agents/skills/multi-agent-team/`
+## Verify from the repo root
 
-Keep work-only state ignored and encrypted; never print decrypted content. Use
-documented hook events only: `Stop`, `PermissionRequest`, `UserPromptSubmit`,
-and `SessionStart`. Keep output quiet or valid JSON.
-
-Keep model IDs and effort at those sources. Changes affect new work only. Preserve signing, approval, and production gates.
-
-Read [`references/config-layering.md`](references/config-layering.md) for config
-composition and [`references/validation.md`](references/validation.md) before
-validation.
+- Run `just check-agents` for settings, hooks, or rules. Check changed
+  permissions with `codex execpolicy check --rules <file> -- <command>`
+  using both expected and unintended matches. This doesn't run the command.
+- For skills, parse the frontmatter and `agents/openai.yaml` with PyYAML
+  or Ruby YAML. Check invocation policy, links, and a realistic example.
+- For instructions or discovery, inspect only the relevant parts of
+  `codex debug prompt-input smoke`. It reads the installed configuration.
+- On office, check changed private state with `bin/files/dotfiles-local-state check`.
+- Run `just check` last. Report which edits are linked and which still need
+  activation. Never overwrite `~/.codex/config.toml`.

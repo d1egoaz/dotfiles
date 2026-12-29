@@ -1,50 +1,30 @@
-# Signed publication commands
+# Verify a signed commit
 
-Use Conventional Commit types: `fix`, `feat`, `build`, `chore`, `ci`, `docs`,
-`style`, `refactor`, `perf`, `test`, or `revert`. Mark breaking changes with `!`
-or a `BREAKING CHANGE:` footer.
-
-```text
-<type>[scope]: <description>
-
-[body]
-
-Assisted-by: [Exact model identifier] via [Tool]
-```
-
-```bash
-# Verify the commit footer and signature
-git log -1 --pretty=%B | rg -n '^Assisted-by: .+ via .+$'
+```sh
 git verify-commit HEAD
-
-# Update a PR body (gh pr edit --body is deprecated)
-gh api repos/OWNER/REPO/pulls/NUMBER -X PATCH -f body='...'
-
-# Verify the PR body footer
-gh pr view NUMBER --json body --jq '.body' | rg -n '^Assisted-by: .+ via .+$'
+git show --stat --oneline HEAD
+git log -1 --format=%B | git interpret-trailers --parse
 ```
 
-## Signing fails
+Compare the parsed trailer with the exact model and tool.
 
-A passphrase prompt from `git commit -S` means the signing key is not in the
-agent that `SSH_AUTH_SOCK` points to. GitHub SSH uses 1Password through
-`IdentityAgent`; signing uses the native macOS agent. Some hosts start
-sessions with a stale 1Password `SSH_AUTH_SOCK`, so compare both agents:
+## If signing fails on macOS
 
-```bash
+Check the configured public key and compare the session agent with the
+native macOS agent. GitHub transport may use 1Password independently.
+
+```fish
+git config --path --get user.signingkey
 ssh-add -l
-SSH_AUTH_SOCK="$(launchctl getenv SSH_AUTH_SOCK)" ssh-add -l
+set sock (launchctl getenv SSH_AUTH_SOCK)
+test -S "$sock"; and env SSH_AUTH_SOCK="$sock" ssh-add -l
 ```
 
-If the key is missing from the native agent, the user enrolls it once
-(interactive passphrase):
+If the native agent holds the configured key, retry the original signed
+command with `env SSH_AUTH_SOCK="$sock"` in fish. First confirm the failed
+attempt didn't create a commit. Leave the signer and global environment alone.
 
-```bash
-SSH_AUTH_SOCK="$(launchctl getenv SSH_AUTH_SOCK)" ssh-add --apple-use-keychain ~/.ssh/codex-signing-${PROFILE}-ed25519
-```
-
-Then sign through the native agent for that command only:
-
-```bash
-SSH_AUTH_SOCK="$(launchctl getenv SSH_AUTH_SOCK)" git commit -S
-```
+For a missing passphrase-protected key, the user enrolls the matching
+private key once with `ssh-add --apple-use-keychain <private-key>` through
+the native agent. See `~/dotfiles/docs/dotfiles-reference.md` for host
+identities. The personal mini uses a bot key without Keychain enrollment.

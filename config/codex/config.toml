@@ -1,60 +1,38 @@
-# Shared cross-laptop defaults, safe to sync between personal and work laptops.
-# Home Manager injects the per-profile lead and default subagent model fields and
-# composes this with config/codex/profiles/<profile>.toml into ~/.codex/config.toml.
+# Home Manager adds model defaults and the selected profile at activation.
 allow_login_shell = false
-
-# Ask only when Codex needs to leave the sandbox or run a risky command.
 approval_policy = "on-request"
-# Route eligible interactive approval requests through automatic review.
 approvals_reviewer = "auto_review"
-# file_opener = "cursor"
-# model_context_window = 1050000
 model_verbosity = "medium"
 personality = "pragmatic"
 plan_mode_reasoning_effort = "high"
-# Keep file writes scoped to trusted workspaces unless a command is escalated.
 sandbox_mode = "workspace-write"
 suppress_unstable_features_warning = true
-theme = "tokyo-night"
 web_search = "cached"
 
 [features]
-# Required for config/codex/hooks.json.
-goals = true
 hooks = true
 memories = true
-multi_agent = true
 prevent_idle_sleep = true
-responses_websockets = false
-responses_websockets_v2 = false
-voice_transcription = true
-js_repl = false
 
-# Agent limits for multi-agent work. Registry-generated defaults are injected by
-# Home Manager; explicit spawn routes may override them.
+# Keep this header literal. Home Manager inserts subagent defaults here.
 [agents]
 max_depth = 1
 max_concurrent_threads_per_session = 10
 
-# Keep enough local history for long debugging sessions.
 [history]
-max_bytes = 1073741824
+max_bytes = 1073741824 # 1 GiB
 persistence = "save-all"
 
-# Workspace-write sandbox defaults.
 [sandbox_workspace_write]
 exclude_slash_tmp = false
 exclude_tmpdir_env_var = false
-# Keep network off by default; escalate per command when needed.
 network_access = false
 
-# Shared TUI preferences.
 [tui]
 animations = true
 notification_method = "auto"
-notification_condition = "always" # unfocused | always
-
-# Terminal notifications; the sound comes from the Stop hook in hooks.json.
+notification_condition = "always"
+# The Stop hook supplies the sound.
 notifications = ["agent-turn-complete"]
 status_line = [
     "model-with-reasoning",
@@ -69,7 +47,6 @@ status_line = [
 theme = "tokyo-night"
 terminal_title = ["spinner", "project", "app-name", "status", "thread", "model", "task-progress"]
 
-# Environment inherited by tool commands.
 [shell_environment_policy]
 inherit = "core"
 

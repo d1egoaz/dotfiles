@@ -1,44 +1,24 @@
 ---
 name: git-history-orientation
-description: Orient on an unfamiliar repository with read-only Git history. Use for churn, ownership, contributor, momentum, bus-factor, or history-guided file analysis.
+description: Map frequently changed files, contributors, and cadence from local Git history to decide where to read first.
 ---
 
-# Git History Orientation
+# Git history orientation
 
-Use for a read-only map of churn, ownership, contributors, or cadence before
-deeper inspection. History is directional evidence, not proof of quality, team
-health, productivity, or root cause.
+Run from the requested subtree. Use local history only. Check for a shallow
+clone and uncommitted changes before interpreting gaps.
 
-Run from the relevant repository subtree. Prefer path-limited history when
-generated files, lockfiles, vendored code, migrations, or changelogs dominate.
-Never fetch or rewrite history.
-
-## Commands
-
-```bash
-git rev-parse --show-toplevel
+```sh
 git rev-parse --is-shallow-repository
-git status --short
-git log --format=format: --name-only --since="1 year ago" -- . | sed '/^$/d' | sort | uniq -c | sort -nr | head -20
-git shortlog -sn --no-merges
-git shortlog -sn --no-merges --since="6 months ago"
-git log --format='%ad' --date=format:'%Y-%m' -- . | sort | uniq -c
+git status --short -- .
+git log --no-merges --since="1 year ago" --format= --name-only HEAD -- . | sed '/^$/d' | sort | uniq -c | sort -nr | head -20
+git shortlog -sn --no-merges HEAD -- .
+git shortlog -sn --no-merges --since="6 months ago" HEAD -- .
+git log --no-merges --format=%as HEAD -- . | cut -c1-7 | sort | uniq -c
 ```
 
-Report shallow-history and dirty-worktree limits. Discount generated noise.
-Treat churn as “read first,” compare all-time with recent contributors, and
-verify merge strategy before ownership claims. Describe cadence shape without
-equating commit count to productivity.
-
-Return only:
-
-```text
-Churn: <hotspots and noise caveats>
-Ownership: <all-time versus recent, with merge caveat>
-Cadence: <trend and path scope>
-Read first: <2-5 paths>
-Confidence: <what history cannot prove>
-```
-
-For requested follow-up inspection, read the "Read first" paths or fan out
-explore subagents.
+Adjust the windows to the question. Exclude generated or vendored noise.
+Compare recent contributors with longer history and check for squash or
+merge bias before inferring ownership. Report the scope, limits, and which
+files to inspect first. Commit counts alone cannot establish productivity,
+quality, or a root cause.

@@ -1,39 +1,32 @@
 ---
 name: signed-pr-publish
-description: Sign commits and publish GitHub changes with exact AI attribution. Use for committing, pushing, creating or updating PRs, or marking ready for review; skip read-only PR status and API queries.
+description: Sign and attribute Git commits, push branches, and publish or update pull requests. Skip read-only PR queries.
 ---
 
-# Signed PR Publish
+# Signed publication
 
-Use for authorized commits and publication; preserve unrelated work. Commands
-and templates: [`references/commands.md`](references/commands.md).
+Carry out the steps already authorized for this work. A commit alone
+grants no push, PR, merge, or deployment. Follow the repo's branch and
+publication rules.
 
 ## Commit
 
-1. Inspect status and diffs; stage exact files only. "Commit staged files"
-   adds nothing else. Note generated files.
-2. Use the exact model ID the host reports. Stop if unknown; never shorten
-   or guess.
-3. Write a Conventional Commit ending with
-   `Assisted-by: [Exact model identifier] via [Tool]` for the model making
-   this commit. Keep earlier footers unchanged.
-4. Sign with `git commit -S`; never bypass signing or change the signer. If it
-   asks for a passphrase, follow "Signing fails" in the reference.
-5. Before publishing, confirm `git verify-commit HEAD` reports a good
-   signature, the commit holds only the intended files, and the footer names
-   the exact model.
-
-Office repos stay on HTTPS; keep the credential helper unchanged.
+1. Check the staged and unstaged diffs. For "commit staged files", use the
+   index as it stands. Otherwise commit only the requested changes and
+   leave unrelated staged work in the index.
+2. Use a Conventional Commit and end the message with
+   `Assisted-by: [Exact model identifier] via [Tool]`. Substitute the
+   host-reported model and tool. Stop if unknown. Preserve existing trailers.
+3. Run `git commit -S` with the configured signer. Verify the signature,
+   actual files and exact trailer before pushing. See [commands and signing
+   failures](references/commands.md).
 
 ## Publish
 
-- Re-fetch and confirm the base and exact head before pushing.
-- Push only when authorized, naming the branch: `git push -u origin <branch>`.
-- Open new PRs as drafts. Body: problem, change, validation, risk, follow-up,
-  and the `Assisted-by` footer.
-- Re-fetch and verify draft state, head, files, checks, and footer.
-
-Do not infer push, PR, ready-for-review, merge, deployment, or production
-authority from another lifecycle step. Authority the user already gave in this
-session stands: carry every step they named for that work and its follow-ups
-without asking again. When merge is authorized, mark the draft ready and merge.
+- Refresh the base and confirm the intended remote, branch, and head. Use
+  `git push -u origin <branch>` for a new feature branch. Verify the remote SHA.
+- Open new PRs as drafts. Summarize the problem, change, validation, risks,
+  and remaining work. Include the same attribution format in the body.
+- Read back the head, files, body, draft state, and checks. Mark ready only
+  when authorized to do so or to merge. For an authorized merge, respect
+  required reviews and checks, then verify the merged result.

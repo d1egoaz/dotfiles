@@ -31,28 +31,34 @@ Profiles are layered as follows:
 
 The profile and machine configuration are passed to Home Manager modules as `specialArgs`.
 
-## Codex Configuration And Hooks
+## Agent configuration
 
-Shared Codex configuration lives in `config/codex/config.toml`. Codex lead and
-default subagent models per profile live inline in
-`nix/home-manager/config/xdg.nix`. Home Manager composes these defaults with the
-shared config and one profile fragment:
+| Change | Edit |
+|---|---|
+| Global instructions for Codex and Claude | `config/ai/AGENTS.md` |
+| Dotfiles instructions | `AGENTS.md` (`CLAUDE.md` imports it) |
+| Shared skills | `config/agents/skills/multi-agent-team/` |
+| Claude models, settings, and hooks | `config/claude/settings.json` |
+| Codex models, effort, and links | `nix/home-manager/config/xdg.nix` |
+| Shared Codex defaults | `config/codex/config.toml` |
+| Personal profile (required) | `config/codex/profiles/personal.toml` |
+| Office profile (optional, ignored) | `config/codex/profiles/work.local.toml` |
+| Codex approval rules | `config/codex/rules/10-shared.rules`, office only in `~/.codex/rules/90-work-local.rules` |
+| Codex hooks | `config/codex/hooks.json`, replaced on office when ignored `config/codex/hooks.work.local.json` exists |
 
-- Office uses ignored `config/codex/profiles/work.local.toml` when present and otherwise warns before using shared config only.
-- Personal uses tracked `config/codex/profiles/personal.toml` and treats it as required.
+Home Manager inserts model defaults into the shared TOML and appends the
+selected profile. Start nonempty fragments with a section header after any
+comments. A bare key would land in the preceding table. Missing office
+config produces a warning and uses shared defaults. Activation validates
+the result before replacing `~/.codex/config.toml`. Personal machines retain
+the previous generated personal file's project trust decisions locally.
+Office trust comes from the private fragment. Keep hooks in JSON only to
+avoid duplicate runs. Hook commands should be silent or return valid JSON.
 
-Profile fragments must be empty, comment-only, or begin with a TOML section header. This prevents a fragment's top-level keys from accidentally landing inside the shared file's final section.
-
-The resulting `~/.codex/config.toml` is generated. The activation validates the temporary TOML before replacing it and backs up a pre-existing hand-written target once during migration.
-
-Set Claude models in `config/claude/settings.json`. Office T3 orchestration seats
-live in `~/work/agent-skills/chief-of-staff/SKILL.md` (office-only).
-
-Shared hooks live in `config/codex/hooks.json`; office may select ignored `config/codex/hooks.work.local.json`. Keep hooks out of `config.toml` because Codex loads both representations when both exist.
-
-Supported hook events in this setup are `Stop`, `PermissionRequest`, `UserPromptSubmit`, and `SessionStart`. Hook commands should exit successfully without output or emit valid JSON. Notification payloads use top-level `notify` in `config.toml`, not a `Notification` hook.
-
-Validate configuration using the runbook referenced by `$codex-config-maintenance`.
+Codex links the shared skill directory. Claude links individual skills at
+activation. Existing links follow source edits immediately. Use
+`just check-agents` to test both profile generators in temporary homes with
+the installed CLI. It leaves the active configuration alone.
 
 ## T3 Code Themes
 
@@ -72,6 +78,11 @@ To compare with upstream, fetch the raw file with `gh api repos/SunkenInTime/t3-
 
 Work-only Codex profiles, hooks, approvals, and skills are ignored plaintext files backed by encrypted `local_state` entries in `secrets/local-state.yaml`.
 
+Office skills live in the local-only Git repository `~/work/agent-skills/`.
+Its `chief-of-staff/SKILL.md` selects the office T3 seats. Sign commits
+there. The `codex-work-skills` resource backs up the files (`include_all`)
+without Git history.
+
 - `just switch` restores a missing ignored resource on office machines.
 - `just switch` does not update encrypted state when the plaintext file changes.
 - `just local-state-sync` encrypts current ignored state.
@@ -88,6 +99,9 @@ Profile settings in `nix/profiles/machines.nix` select the 1Password account and
 Short-lived GUI or agent workflows may use `op-env-cache` for repeatedly accessed environment variables. Its cache is plaintext on disk until expiry or logout, so do not use it for high-sensitivity or long-lived credentials. Use `op-env-cache logout <name>` to remove a cache.
 
 ## Git Commit Signing
+
+The signature identifies the active machine key. Keep the `Assisted-by`
+trailer for AI attribution. Key possession alone cannot establish review.
 
 Office uses `~/.ssh/codex-signing-office-ed25519.pub`; `personal-mbp` uses
 `~/.ssh/codex-signing-personal-ed25519.pub`. The `personal-mini` automation host

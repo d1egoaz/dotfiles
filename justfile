@@ -87,6 +87,36 @@ fmt:
 check: fmt audit-test git-signing-test local-state-test t3-theme-test
     nix flake check ./nix --show-trace
 
+# Validate agent settings and test both Codex profiles without activating them
+check-agents:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    for settings in config/claude/settings.json config/codex/hooks*.json; do
+      jq -es 'length == 1 and (.[0] | type == "object")' "$settings" >/dev/null
+    done
+    rules=config/codex/rules/10-shared.rules
+    codex execpolicy check --rules "$rules" -- git fetch | jq -e '.decision == "allow"' >/dev/null
+    codex execpolicy check --rules "$rules" -- git push origin main --force | jq -e '.decision != "allow"' >/dev/null
+    tmp="$(mktemp -d)"
+    trap 'rm -rf "$tmp"' EXIT
+    for host in personal-mini office-mbp; do
+      echo "Checking $host"
+      # Run only the config generator, with a disposable home and the real source files.
+      nix eval --raw "./nix#darwinConfigurations.$host.config" \
+        --apply 'cfg: cfg.home-manager.users.${cfg.system.primaryUser}.home.activation.codexConfigProfile.data' > "$tmp/compose"
+      mkdir "$tmp/$host"
+      ln -s "$PWD" "$tmp/$host/dotfiles"
+      HOME="$tmp/$host" bash -eu "$tmp/compose"
+      if [[ "$host" == personal-mini ]]; then
+        config="$tmp/$host/.codex/config.toml"
+        printf '\n[projects."/local/example.repo"]\ntrust_level = "untrusted"\n' >> "$config"
+        HOME="$tmp/$host" bash -eu "$tmp/compose"
+        taplo get -f "$config" -o json | jq -e '.projects["/local/example.repo"].trust_level == "untrusted"' >/dev/null
+      fi
+      CODEX_HOME="$tmp/$host/.codex" codex app-server --strict-config --print-startup-config \
+        | jq -r '.error.message // empty'
+    done
+
 # Test the read-only macOS audit collector without inspecting live machine state
 [private]
 audit-test:

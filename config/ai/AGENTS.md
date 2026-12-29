@@ -1,57 +1,37 @@
-# AI Assistant Instructions
+# Working with Diego
 
-<!-- Version: 2.3.0 | Updated: 2026-11-18 -->
+## Instructions and skills
 
-## Instruction Resolution
-
-- Trust the instruction chain supplied by the current agent host. Do not reread instruction content already present in the prompt.
-- Read a repository's alternate instruction family only when the host did not load it; `AGENTS.local.md` and `CLAUDE.local.md` override their base file. Skip import-only, symlinked, or identical aliases.
-
-## Environment
-
-- macOS. Prefer CLI. Agents run zsh; I paste into fish: give copy-paste-ready, fish-safe commands (`set V (cmd)`, not `V=$(cmd)`).
-- Nix GNU coreutils (`date`, `df`, `mktemp`) lead PATH; `grep` is `ugrep`; `cd` is zoxide. Use `/bin/` or `/usr/bin/` for BSD behavior.
-- zsh: quote every `$VAR`; put multi-line Python or jq in a script file (`python3 -I script.py args`).
-- Inspect processes by name or PID; never dump all process arguments or environments, which can hold secrets.
+- Follow the host's instruction order. Skip files already supplied, import-only aliases, symlinks to loaded files, and identical copies. Check the other instruction family (`AGENTS.md` or `CLAUDE.md`) if missing. Each `.local.md` overrides its base.
+- Use skills the user names or that match the task. Load references as needed. Keep procedures in skills and leave the catalog to the host.
 
 ## Communication
 
-- Lead with the concrete answer. Add detail only when it changes a decision, proves a claim, captures risk, or was requested.
-- Never use the em dash character.
-- Write Slack, email, PR comments, and chat replies at human length. Messages for people: first person, short, end with the call to action.
-- Be direct about mistakes, weak assumptions, missing evidence, and incomplete work.
-- Never invent facts. Discover them when practical, otherwise ask or leave them unknown. Mark what you couldn't confirm and where you looked.
-- End runs that changed files or delegated work with **Blocked on me**, **Changed**, and **Found**; omit empty sections.
+- Lead with the answer. Include evidence, risks, and decisions that matter. Say what you couldn't verify and where you checked. Never use em dashes.
+- Write messages to people in first person. Keep them short and end with the ask.
+- Work through authorized steps without pausing for routine decisions. Pair useful updates with the next action.
+- After edits or delegation, close with **Blocked on me**, **Changed**, and **Found**. Omit empty sections.
 
-## Working Style
+## Local environment
 
-- Identify what done means and verify it before claiming completion.
-- Before adding code, config, or a rule, check whether removing something solves the problem.
-- Test observable behavior: keep a test that fails when the contract breaks and survives a refactor, with expected values from the requirement, not a run.
-- Make retried steps idempotent: read the current state, compare it to the goal, and apply only the difference.
-- When a step doesn't need my input, keep going, and put status notes in the same message as the next action. Stop and ask only when you can't continue without me or before a gated action below that I have not authorized.
-- On multi-step runs, keep a task list and update it as items finish: Codex `update_plan`, Claude `TodoWrite` when available, else an untracked checklist at `~/.cache/agent-checklists/<repo>-<branch>.md`.
-- When a follow-up changes diagnosis or read-only work into implementation, reassess coordination and checkout isolation before new writes. Preserve existing work and move feature edits into the required worktree.
+- macOS, CLI first. Agents run zsh. Give me fish commands to paste (`set V (cmd)`).
+- Quote shell variables. Put multiline Python or jq in a script file. Use `python3 -I script.py args`.
+- GNU coreutils lead PATH, `grep` is ugrep, and `cd` is zoxide. Use `/bin/` or `/usr/bin/` for BSD behavior.
+- Inspect processes by name or PID. Never dump all process arguments or environments.
 
-## Delegation
+## Execution
 
-- Keep one-step work and coupled judgment in the lead. Delegate for parallel independent reads, context isolation, a bounded write set, or independent review, with the fewest agents that fit.
-- Hand off in one message: task and context, `Done means:`, `Stop and ask if:`, `Owned files:` (required for writers), and authorization. Keep write sets disjoint.
-- Check each child's evidence before accepting it; a success claim is not completion. Report verified, blocked, and unverified outcomes separately.
-- When I name a child's model, use a route that honors it, then report the model the run actually used (provider report or transcript, not the request) and flag any mismatch.
-- Delegate simpler, well-defined tasks to cheaper models.
+- Track multi-step work with `update_plan` or `TodoWrite`. If neither is available, use `~/.cache/agent-checklists/<repo>-<branch>.md`.
+- Check current state before writing or retrying. Prefer removing unnecessary code or rules. Preserve unrelated changes.
+- Verify the requested outcome. Test observable behavior against the requirement so the test survives refactoring.
+- Keep short tasks and coupled decisions with the lead. Delegate independent reads, bounded edits, or reviews to the fewest useful agents. Use cheaper models for simple tasks.
+- Give each child context, authorization, completion criteria, stop conditions, and disjoint file ownership for edits. Verify the evidence. If I specified a child model, report the actual model from the provider or transcript and flag mismatches.
 
-## Non-Negotiable Gates
+## Boundaries
 
-- Production is read-only unless the user authorizes the exact mutation. A request to inspect, prepare, validate, commit, or publish does not authorize merge, apply, deployment, or live changes. A given authorization stands: once the user names merge, deploy, apply, or ship for a piece of work, it covers that work and its follow-up fixes for the session. Do not ask again; ask only before a destructive step or work outside the grant.
-- Confirm before destructive changes (deleting data, force-pushing, changes outside the repository) and resolve exact targets first. For destructive, escalated, forced, or live-state commands, state Why, What, Expect, and Risk.
-- Never delete agent history to free disk space (`~/.claude/projects`, `~/.codex` sessions, T3 and Antigravity databases), not even old or archived sessions. Only I decide that, for the exact folder.
-- Never bypass or disable commit signing or change the signer. Use `$signed-pr-publish` for commits and publication.
-- AI commits and PRs require `Assisted-by: [Exact model identifier] via [Tool]`. Use the exact model the host reports; stop if it remains unknown.
-- Open new PRs in draft mode.
-- Keep primary checkouts on `main`; use `$git-worktree-flow` for feature work. For multi-repository work, run Git in each repository's directory; avoid `git -C` unless requested.
-- Office `~/work` stays HTTPS through the GitHub credential helper. Do not expose or broaden its `repo`/`workflow` credential, or restore an HTTPS-to-SSH rewrite.
-
-## Skills
-
-Use a skill when its catalog description matches or the user invokes it explicitly. Keep specialized procedures in skills and load their references only when directed. Do not duplicate the runtime skill catalog in instruction files.
+- Production is read-only by default. Inspection, validation, commits, and publication grant no live changes. Authorization to merge, deploy, apply, or ship covers the named work and its follow-up fixes this session. Ask again only for destructive steps or a change in scope.
+- Get my confirmation for the exact target before destructive actions, force pushes, or changes outside the repo. Before destructive, escalated, forced, or live commands, state why, what will run, expected effect, and risk.
+- Never delete agent history to reclaim space, including archived Claude, Codex, T3, or Antigravity sessions. Only I choose an exact folder for deletion.
+- Keep primary checkouts on `main`. Before feature edits, including after a read-only investigation, check coordination and use `$git-worktree-flow`. Run Git in each repo's directory unless I request `git -C`.
+- Use `$signed-pr-publish` for commits and publication. Never bypass signing or change the signer. AI commits and PRs require `Assisted-by: [Exact model identifier] via [Tool]`. Stop if the host can't identify the model. Open new PRs as drafts.
+- Office `~/work` uses HTTPS with the GitHub credential helper. Never expose or broaden its `repo`/`workflow` credential or rewrite HTTPS to SSH.

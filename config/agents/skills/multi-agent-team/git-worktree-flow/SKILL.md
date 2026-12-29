@@ -1,22 +1,22 @@
 ---
 name: git-worktree-flow
-description: Create or repair scoped Git worktrees. Use for feature branches, new PR work, branching from main, multi-repo changes, or keeping the primary checkout clean.
+description: Prepare, reuse, or repair an isolated Git worktree for feature or PR edits when the repository uses worktrees.
 ---
 
-# Git Worktree Flow
+# Git worktrees
 
-Keep the primary checkout on `main`. Put feature writes at
-`~/.codex/worktrees/<repo>-<feature>`; never beside it.
+1. Check repo instructions, `git status -sb`, and `git worktree list --porcelain`.
+   Reuse the intended checkout, including one the host already prepared.
+   Leave unrelated changes alone.
+2. For a new worktree, honor the requested base. Otherwise fetch `origin/main`
+   using the repo's authentication setup. Choose an unused, single directory
+   name under `~/.codex/worktrees/`. Check for existing branches and symlinks.
+3. Run `git worktree add --no-track -b <branch> <path> <base>` so the new
+   branch doesn't track the base. Enter it and verify the path, branch, and
+   starting commit before editing.
+4. If setup needs an ignored local file such as `.env`, confirm the target is
+   absent and ignored with `git check-ignore -q -- <path>`. Symlink from the
+   primary checkout and recheck. Never read or print its contents.
 
-1. Inspect branch, dirt, worktrees, and target; preserve unrelated changes.
-2. Fetch `origin/main` through any repository-required auth path.
-3. Use a filesystem-safe recognizable name. Inspect existing targets; never
-   overwrite them or escape the Codex root.
-4. Create from `origin/main` with `--no-track`, so a bare push cannot target
-   `main`; run there, not with `git -C`. Push with `git push -u origin <branch>`.
-5. Ignored local files such as `.env` stay in the primary checkout. When setup
-   or tests need one, symlink it from there and confirm it is still ignored;
-   never read or print it.
-
-One worktree per repo lifecycle. Inspect before repair. Never remove a
-worktree, delete a branch, or reset without authorization.
+Inspect before repair. Get authorization before resetting, removing a
+worktree, or deleting a branch. Publication is a separate step.

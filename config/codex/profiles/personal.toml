@@ -1,9 +1,4 @@
-# Personal Codex profile.
-# Keep this file free of work endpoints, work project paths, and connector state.
-# This tracked file keeps personal-safe plugin choices explicit while Home
-# Manager composes the same profile shape on every machine.
-
-# Personal-safe plugin enablement.
+# Personal plugins. Keep machine-specific settings out of this tracked file.
 [plugins."computer-use@openai-bundled"]
 enabled = true
 
